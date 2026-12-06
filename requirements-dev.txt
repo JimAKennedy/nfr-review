@@ -11,18 +11,18 @@ annotated-types==0.8.0    # via pydantic
 attrs==26.1.0             # via aiohttp
 build==1.6.1              # via nfr-review (pyproject.toml)
 click==8.5.1              # via nfr-review (pyproject.toml)
-coverage==7.17.3          # via pytest-cov
+coverage==7.18.0          # via pytest-cov
 execnet==2.1.2            # via pytest-xdist
-filelock==4.2.12           # via nfr-review (pyproject.toml)
+filelock==4.3.2           # via nfr-review (pyproject.toml)
 frozenlist==1.8.0         # via aiohttp, aiosignal
-graphifyy==0.9.112         # via nfr-review (pyproject.toml)
+graphifyy==0.9.125         # via nfr-review (pyproject.toml)
 graphviz==0.21            # via nfr-review (pyproject.toml)
 idna==3.20                # via yarl
 iniconfig==2.3.1          # via pytest
 multidict==7.2.1          # via aiohttp, yarl
 networkx==3.6.1           # via graphifyy, nfr-review (pyproject.toml)
 numpy==2.4.6              # via graphifyy
-packaging==26.3           # via build, nfr-review (pyproject.toml), pytest
+packaging==26.4           # via build, nfr-review (pyproject.toml), pytest
 pluggy==1.7.0             # via pytest, pytest-cov
 propcache==0.5.4          # via aiohttp, yarl
 pydantic==2.14.4          # via nfr-review (pyproject.toml)
@@ -35,12 +35,12 @@ pytest-asyncio==1.5.0  # via nfr-review (pyproject.toml), pytest-aiohttp
 pytest-cov==7.1.0         # via nfr-review (pyproject.toml)
 pytest-timeout==2.4.0     # via nfr-review (pyproject.toml)
 pytest-xdist==3.8.0       # via nfr-review (pyproject.toml)
-pyyaml==6.0.3             # via graphifyy
-rapidfuzz==3.14.6         # via graphifyy
+pyyaml==6.0.4             # via graphifyy
+rapidfuzz==3.14.7         # via graphifyy
 resolvelib==1.2.1         # via nfr-review (pyproject.toml)
 ruamel-yaml==0.19.1       # via nfr-review (pyproject.toml)
-ruff==0.17.5              # via nfr-review (pyproject.toml)
-tree-sitter==0.26.1       # via graphifyy, nfr-review (pyproject.toml)
+ruff==0.17.6              # via nfr-review (pyproject.toml)
+tree-sitter==0.27.0       # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-bash==0.25.1  # via graphifyy
 tree-sitter-c==0.24.2     # via graphifyy
 tree-sitter-c-sharp==0.24.0  # via graphifyy, nfr-review (pyproject.toml)
@@ -58,12 +58,12 @@ tree-sitter-julia==0.23.1  # via graphifyy
 tree-sitter-kotlin==1.1.0  # via graphifyy
 tree-sitter-lua==0.5.0    # via graphifyy
 tree-sitter-objc==3.0.2   # via graphifyy
-tree-sitter-php==0.25.1   # via graphifyy
+tree-sitter-php==0.25.2   # via graphifyy
 tree-sitter-powershell==0.26.4  # via graphifyy
 tree-sitter-python==0.25.0  # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-ruby==0.23.1  # via graphifyy
 tree-sitter-rust==0.24.2  # via graphifyy, nfr-review (pyproject.toml)
-tree-sitter-scala==0.26.13  # via graphifyy
+tree-sitter-scala==0.26.14  # via graphifyy
 tree-sitter-swift==0.7.4  # via graphifyy
 tree-sitter-typescript==0.23.2  # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-verilog==1.0.3  # via graphifyy
