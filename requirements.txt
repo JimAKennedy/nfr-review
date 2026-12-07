@@ -11,21 +11,21 @@ annotated-types==0.8.0    # via pydantic
 attrs==26.1.0             # via aiohttp
 click==8.5.1              # via nfr-review (pyproject.toml)
 frozenlist==1.8.0         # via aiohttp, aiosignal
-graphifyy==0.9.112         # via nfr-review (pyproject.toml)
+graphifyy==0.9.126         # via nfr-review (pyproject.toml)
 graphviz==0.21            # via nfr-review (pyproject.toml)
-idna==3.20                # via yarl
+idna==3.21                # via yarl
 multidict==7.2.1          # via aiohttp, yarl
 networkx==3.6.1           # via graphifyy, nfr-review (pyproject.toml)
 numpy==2.4.6              # via graphifyy
-packaging==26.3           # via nfr-review (pyproject.toml)
+packaging==26.4           # via nfr-review (pyproject.toml)
 propcache==0.5.4          # via aiohttp, yarl
 pydantic==2.14.4          # via nfr-review (pyproject.toml)
 pydantic-core==2.50.5     # via pydantic
-pyyaml==6.0.3             # via graphifyy
-rapidfuzz==3.14.6         # via graphifyy
+pyyaml==6.0.4             # via graphifyy
+rapidfuzz==3.14.7         # via graphifyy
 resolvelib==1.2.1         # via nfr-review (pyproject.toml)
 ruamel-yaml==0.19.1       # via nfr-review (pyproject.toml)
-tree-sitter==0.26.1       # via graphifyy, nfr-review (pyproject.toml)
+tree-sitter==0.27.0       # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-bash==0.25.1  # via graphifyy
 tree-sitter-c==0.24.2     # via graphifyy
 tree-sitter-c-sharp==0.24.0  # via graphifyy, nfr-review (pyproject.toml)
@@ -43,12 +43,12 @@ tree-sitter-julia==0.23.1  # via graphifyy
 tree-sitter-kotlin==1.1.0  # via graphifyy
 tree-sitter-lua==0.5.0    # via graphifyy
 tree-sitter-objc==3.0.2   # via graphifyy
-tree-sitter-php==0.25.1   # via graphifyy
+tree-sitter-php==0.25.2   # via graphifyy
 tree-sitter-powershell==0.26.4  # via graphifyy
 tree-sitter-python==0.25.0  # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-ruby==0.23.1  # via graphifyy
 tree-sitter-rust==0.24.2  # via graphifyy, nfr-review (pyproject.toml)
-tree-sitter-scala==0.26.13  # via graphifyy
+tree-sitter-scala==0.26.14  # via graphifyy
 tree-sitter-swift==0.7.4  # via graphifyy
 tree-sitter-typescript==0.23.2  # via graphifyy, nfr-review (pyproject.toml)
 tree-sitter-verilog==1.0.3  # via graphifyy
