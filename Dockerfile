@@ -28,12 +28,18 @@ LABEL org.opencontainers.image.source="https://github.com/JimAKennedy/nfr-review
       org.opencontainers.image.description="Automated non-functional requirements review for polyglot codebases"
 
 # fonts-liberation provides Liberation Sans used by typst; git is needed for repo analysis.
-# zlib1g is named so apt upgrades the base image's copy to the Debian
-# security fix for CVE-2026-76844 and CVE-2026-85091.
+# zlib1g, libzstd1 and the openssl packages are named so apt upgrades the
+# base image's copies to the Debian security fixes (zlib: CVE-2026-76844,
+# CVE-2026-85091; zstd: CVE-2026-124851; openssl: CVE-2026-107494,
+# CVE-2026-124709).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        fonts-liberation \
        git \
+       libssl3t64 \
+       libzstd1 \
+       openssl \
+       openssl-provider-legacy \
        zlib1g \
     && rm -rf /var/lib/apt/lists/*
 
