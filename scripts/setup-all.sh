@@ -292,12 +292,6 @@ if [[ "$NFR_PKG" != "$EXPECTED_PKG" ]]; then
   exit 1
 fi
 
-# --- Stale worktree detection ---
-if [[ "$NFR_BIN" == *".gsd/worktrees/"* ]] || [[ "$NFR_PKG" == *".gsd/worktrees/"* ]]; then
-  warn "Install points at a GSD worktree path."
-  warn "This may cause unexpected behavior. Consider reinstalling from the main project root."
-fi
-
 # --- Verify optional Python packages ---
 info "Verifying optional Python packages"
 MISSING_PKGS=()
