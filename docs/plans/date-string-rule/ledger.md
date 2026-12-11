@@ -15,7 +15,7 @@ only adjusts confidence. Each milestone is its own branch and pull request.
 M001 is a proof of concept: its false-positive evidence decides whether, and
 in what shape, the broader implementation (M002–M005) proceeds. Those later
 milestones are an outline, not a commitment; each is re-planned against
-M001's evidence when it starts.
+M001's evidence when it starts. They are tracked in issue #278.
 
 ## Milestone M001 — Python detection, tiers 1 and 2
 
