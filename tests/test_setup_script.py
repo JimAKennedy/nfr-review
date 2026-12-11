@@ -58,7 +58,7 @@ class TestSetupScriptStructure:
         assert "read -rp" in script_text or "read -r" in script_text
 
     def test_has_stale_install_check(self, script_text: str) -> None:
-        assert ".gsd/worktrees/" in script_text
+        assert '"$NFR_PKG" != "$EXPECTED_PKG"' in script_text
 
     def test_skips_prompt_when_not_tty(self, script_text: str) -> None:
         assert "-t 0" in script_text
@@ -102,7 +102,7 @@ class TestSetupAllScriptStructure:
         assert "claude-cli" in all_script_text
 
     def test_has_stale_install_check(self, all_script_text: str) -> None:
-        assert ".gsd/worktrees/" in all_script_text
+        assert '"$NFR_PKG" != "$EXPECTED_PKG"' in all_script_text
 
     def test_skips_prompt_when_not_tty(self, all_script_text: str) -> None:
         assert "-t 0" in all_script_text

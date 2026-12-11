@@ -20,7 +20,7 @@ pip install -e ".[dev]"
 
 ## Installing Agent Skills
 
-This project uses third-party agent skills (for Claude Code / GSD) that are
+This project uses third-party agent skills (for Claude Code) that are
 **not tracked in git** due to their licensing terms. After cloning, install them
 from `skills-lock.json`:
 

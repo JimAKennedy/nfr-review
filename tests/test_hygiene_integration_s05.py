@@ -211,7 +211,7 @@ class TestDogfood:
         runner: CliRunner,
         tmp_path: Path,
     ) -> None:
-        """Privacy scanner hits test fixtures and .gsd/ files (expected).
+        """Privacy scanner hits test fixtures (expected).
         Verify that src/ files themselves produce no red findings."""
         result = runner.invoke(
             cli,
