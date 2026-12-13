@@ -11,7 +11,7 @@ annotated-types==0.8.0    # via pydantic
 attrs==26.1.0             # via aiohttp
 click==8.5.1              # via nfr-review (pyproject.toml)
 frozenlist==1.8.0         # via aiohttp, aiosignal
-graphifyy==0.9.126         # via nfr-review (pyproject.toml)
+graphifyy==0.9.129         # via nfr-review (pyproject.toml)
 graphviz==0.21            # via nfr-review (pyproject.toml)
 idna==3.21                # via yarl
 multidict==7.2.1          # via aiohttp, yarl
