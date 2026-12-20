@@ -89,7 +89,7 @@ private:
     std::string label_;
 };
 
-// ownership-transfer
+// nfr-review:skip(cpp-dormant-classes) reason: created and owned by the host framework
 class FrameworkView {
 public:
     void draw();

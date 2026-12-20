@@ -8,10 +8,10 @@ dependencies, no friend declarations (C++), and no nesting is
 architecturally orphaned. This may indicate dormant or dead code that
 should be removed or integrated.
 
-Classes can opt out via payload ``annotations`` matching the rule's
-suppression set. Only C++ supplies one today: the cpp-ast collector records
-``// ownership-transfer``, ``// framework-managed`` and ``// suppress-dormant``
-comments on or above the class line.
+Every language opts a class out the same way: the generic inline suppression
+marker on the class line or the line above it, e.g.
+``// nfr-review:skip(cpp-dormant-classes) reason: created by the host framework``
+(see :mod:`nfr_review.suppression`).
 """
 
 from __future__ import annotations
@@ -29,10 +29,6 @@ from nfr_review.rules.framework import FieldRule
 from nfr_review.rules.rule_helpers import make_green_finding
 
 _TOKEN_RE = re.compile(r"\b([A-Za-z_]\w*)\b")
-
-_CPP_SUPPRESSION_ANNOTATIONS = frozenset(
-    {"ownership-transfer", "framework-managed", "suppress-dormant"}
-)
 
 _JAVA_TYPE_NOISE = frozenset(
     {
@@ -174,7 +170,6 @@ def _detect_orphans(
     noise: frozenset[str],
     rule_id: str,
     pattern_tag_prefix: str,
-    suppress_annotations: frozenset[str] = frozenset(),
     skip_label: str | None = None,
 ) -> RuleResult:
     lang_ev = [e for e in evidence if e.kind == evidence_kind]
@@ -232,12 +227,7 @@ def _detect_orphans(
             connected.add(name)
             connected.add(outer)
 
-    suppressed = {
-        cls.name
-        for cls in all_classes
-        if suppress_annotations & set(getattr(cls, "annotations", []))
-    }
-    orphans = sorted(known_names - connected - suppressed)
+    orphans = sorted(known_names - connected)
 
     findings: list[Finding] = []
     for orphan_name in orphans:
@@ -296,7 +286,6 @@ class CppDormantClassesRule(FieldRule[CppAstFilePayload]):
             noise=_CPP_TYPE_NOISE,
             rule_id=self.id,
             pattern_tag_prefix="cpp",
-            suppress_annotations=_CPP_SUPPRESSION_ANNOTATIONS,
             skip_label="cpp-ast",
         )
 

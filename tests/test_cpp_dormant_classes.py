@@ -17,6 +17,7 @@ from nfr_review.arch_diagrams import render_class_diagram
 from nfr_review.collectors.cpp_ast import CppAstCollector
 from nfr_review.models import Evidence
 from nfr_review.rules.dormant_classes import CppDormantClassesRule
+from nfr_review.suppression import apply_suppressions
 
 FIXTURES = Path(__file__).parent / "fixtures" / "cpp-ast-sample-repo"
 
@@ -364,67 +365,82 @@ class TestOrphanReduction:
         assert "ToolBar" not in orphan_names
         assert "Editor" not in orphan_names
 
-    def test_ownership_transfer_annotation_suppresses(
+    def test_skip_marker_suppresses_flagged_class(
         self, collector: CppAstCollector, rule: CppDormantClassesRule
     ) -> None:
+        """The rule still flags FrameworkView; the generic skip marker above it
+        removes the finding at suppression time, as for every other rule."""
         results = collector.collect(FIXTURES, config=None)
         dormant = [e for e in results if "dormant_check.h" in e.payload["file_path"]]
         result = rule.evaluate(dormant, context=None)
         orphan_names = {f.summary.split("'")[1] for f in result.findings if f.rag == "amber"}
-        assert "FrameworkView" not in orphan_names
+        assert "FrameworkView" in orphan_names
 
-    def test_ownership_transfer_annotation_extracted(self, collector: CppAstCollector) -> None:
-        results = collector.collect(FIXTURES, config=None)
-        dormant = [e for e in results if "dormant_check.h" in e.payload["file_path"]]
-        classes = dormant[0].payload["classes"]
-        fw_class = next(c for c in classes if c["name"] == "FrameworkView")
-        assert "ownership-transfer" in fw_class["annotations"]
+        active, suppressed = apply_suppressions(result.findings, target_root=FIXTURES)
+        suppressed_names = {f.summary.split("'")[1] for f, _ in suppressed}
+        assert suppressed_names == {"FrameworkView"}
+        assert suppressed[0][1].reason == "created and owned by the host framework"
+        active_names = {f.summary.split("'")[1] for f in active if f.rag == "amber"}
+        assert "FrameworkView" not in active_names
+        assert "OrphanHelperA" in active_names
 
 
 # ---------------------------------------------------------------------------
-# Unit tests: annotation suppression with synthetic evidence
+# Opt-out: only the generic nfr-review:skip marker, same as other languages
 # ---------------------------------------------------------------------------
 
 
-class TestAnnotationSuppression:
-    def test_annotated_orphan_not_flagged(self, rule: CppDormantClassesRule) -> None:
-        classes = [
-            {
-                "name": "Base",
-                "line": 1,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [],
-                "methods": [],
-                "fields": [],
-                "is_abstract": True,
-            },
-            {
-                "name": "Derived",
-                "line": 10,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [{"name": "Base", "access": "public"}],
-                "methods": [],
-                "fields": [],
-                "is_abstract": False,
-            },
-            {
-                "name": "FactoryView",
-                "line": 20,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [],
-                "methods": [],
-                "fields": [],
-                "is_abstract": False,
-                "annotations": ["ownership-transfer"],
-            },
-        ]
-        result = rule.evaluate(_make_evidence(classes), context=None)
-        assert all(f.rag == "green" for f in result.findings)
+_OPT_OUT_HEADER = """class Base {
+public:
+    virtual ~Base();
+};
 
-    def test_unannotated_orphan_still_flagged(self, rule: CppDormantClassesRule) -> None:
+class Derived : public Base {
+};
+
+{marker}
+class FactoryView {
+public:
+    void draw();
+};
+"""
+
+
+def _evaluate_with_marker(
+    tmp_path: Path, marker: str, rule: CppDormantClassesRule
+) -> tuple[list, list]:
+    (tmp_path / "view.h").write_text(_OPT_OUT_HEADER.replace("{marker}", marker))
+    evidence = CppAstCollector().collect(tmp_path, config=None)
+    result = rule.evaluate(evidence, context=None)
+    assert any(f.rag == "amber" and "FactoryView" in f.summary for f in result.findings)
+    return apply_suppressions(result.findings, target_root=tmp_path)
+
+
+class TestOptOut:
+    @pytest.mark.parametrize(
+        "marker",
+        ["// ownership-transfer", "// framework-managed", "// suppress-dormant"],
+    )
+    def test_legacy_cpp_markers_no_longer_opt_out(
+        self, tmp_path: Path, rule: CppDormantClassesRule, marker: str
+    ) -> None:
+        active, suppressed = _evaluate_with_marker(tmp_path, marker, rule)
+        assert suppressed == []
+        assert any(f.rag == "amber" and "FactoryView" in f.summary for f in active)
+
+    def test_generic_skip_marker_opts_out(
+        self, tmp_path: Path, rule: CppDormantClassesRule
+    ) -> None:
+        active, suppressed = _evaluate_with_marker(
+            tmp_path,
+            "// nfr-review:skip(cpp-dormant-classes) reason: built by the plugin factory",
+            rule,
+        )
+        assert [f.rule_id for f, _ in suppressed] == ["cpp-dormant-classes"]
+        assert suppressed[0][1].reason == "built by the plugin factory"
+        assert not any("FactoryView" in f.summary for f in active)
+
+    def test_unmarked_orphan_still_flagged(self, rule: CppDormantClassesRule) -> None:
         classes = [
             {
                 "name": "Base",
@@ -459,40 +475,3 @@ class TestAnnotationSuppression:
         ]
         result = rule.evaluate(_make_evidence(classes), context=None)
         assert any(f.rag == "amber" and "Orphan" in f.summary for f in result.findings)
-
-    def test_framework_managed_also_suppresses(self, rule: CppDormantClassesRule) -> None:
-        classes = [
-            {
-                "name": "Base",
-                "line": 1,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [],
-                "methods": [],
-                "fields": [],
-                "is_abstract": True,
-            },
-            {
-                "name": "Derived",
-                "line": 10,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [{"name": "Base", "access": "public"}],
-                "methods": [],
-                "fields": [],
-                "is_abstract": False,
-            },
-            {
-                "name": "Widget",
-                "line": 20,
-                "has_destructor": False,
-                "is_struct": False,
-                "base_classes": [],
-                "methods": [],
-                "fields": [],
-                "is_abstract": False,
-                "annotations": ["framework-managed"],
-            },
-        ]
-        result = rule.evaluate(_make_evidence(classes), context=None)
-        assert all(f.rag == "green" for f in result.findings)
