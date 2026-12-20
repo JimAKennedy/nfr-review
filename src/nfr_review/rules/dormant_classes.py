@@ -1,10 +1,17 @@
 # Copyright 2026 nfr-review contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Detect classes/structs with zero relationships (Java, Python, Go).
+"""Detect classes/structs with zero relationships (C++, Java, Python, Go).
 
-Same algorithm as CPP-DORMANT but parameterized for Java, Python, and Go.
-A class/struct with no inheritance, no field-type references, no parameter/
-return-type dependencies, and no nesting is architecturally orphaned.
+One algorithm, parameterized per language. A class/struct with no
+inheritance, no field-type references, no parameter/return-type
+dependencies, no friend declarations (C++), and no nesting is
+architecturally orphaned. This may indicate dormant or dead code that
+should be removed or integrated.
+
+Classes can opt out via payload ``annotations`` matching the rule's
+suppression set. Only C++ supplies one today: the cpp-ast collector records
+``// ownership-transfer``, ``// framework-managed`` and ``// suppress-dormant``
+comments on or above the class line.
 """
 
 from __future__ import annotations
@@ -12,6 +19,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from nfr_review.arch_diagrams import _CPP_TYPE_NOISE
+from nfr_review.collectors.payloads.cpp_ast import CppAstFilePayload
 from nfr_review.collectors.payloads.go_ast import GoAstFilePayload
 from nfr_review.collectors.payloads.java_ast import JavaAstFilePayload
 from nfr_review.collectors.payloads.python_ast import PythonAstFilePayload
@@ -20,6 +29,10 @@ from nfr_review.rules.framework import FieldRule
 from nfr_review.rules.rule_helpers import make_green_finding
 
 _TOKEN_RE = re.compile(r"\b([A-Za-z_]\w*)\b")
+
+_CPP_SUPPRESSION_ANNOTATIONS = frozenset(
+    {"ownership-transfer", "framework-managed", "suppress-dormant"}
+)
 
 _JAVA_TYPE_NOISE = frozenset(
     {
@@ -161,11 +174,15 @@ def _detect_orphans(
     noise: frozenset[str],
     rule_id: str,
     pattern_tag_prefix: str,
+    suppress_annotations: frozenset[str] = frozenset(),
+    skip_label: str | None = None,
 ) -> RuleResult:
     lang_ev = [e for e in evidence if e.kind == evidence_kind]
     if not lang_ev:
         return RuleResult(
-            rule_id=rule_id, skipped=True, skip_reason=f"no {evidence_kind} evidence available"
+            rule_id=rule_id,
+            skipped=True,
+            skip_reason=f"no {skip_label or evidence_kind} evidence available",
         )
 
     all_classes: list[Any] = []
@@ -215,7 +232,12 @@ def _detect_orphans(
             connected.add(name)
             connected.add(outer)
 
-    orphans = sorted(known_names - connected)
+    suppressed = {
+        cls.name
+        for cls in all_classes
+        if suppress_annotations & set(getattr(cls, "annotations", []))
+    }
+    orphans = sorted(known_names - connected - suppressed)
 
     findings: list[Finding] = []
     for orphan_name in orphans:
@@ -253,6 +275,30 @@ def _detect_orphans(
         )
 
     return RuleResult(rule_id=rule_id, findings=findings)
+
+
+class CppDormantClassesRule(FieldRule[CppAstFilePayload]):
+    id = "cpp-dormant-classes"
+    band = 2
+    collector_name = "cpp-ast"
+    evidence_kind = "cpp-ast-file"
+    payload_type = CppAstFilePayload
+    pattern_tag = "cpp-dormant-class"
+    required_tech = ["cpp"]
+    default_confidence = 0.7
+    all_clear_summary = "All classes are connected — no dormant classes detected."
+
+    def evaluate(self, evidence: list[Evidence], context: Any) -> RuleResult:
+        return _detect_orphans(
+            evidence,
+            evidence_kind="cpp-ast-file",
+            classes_key="classes",
+            noise=_CPP_TYPE_NOISE,
+            rule_id=self.id,
+            pattern_tag_prefix="cpp",
+            suppress_annotations=_CPP_SUPPRESSION_ANNOTATIONS,
+            skip_label="cpp-ast",
+        )
 
 
 class JavaDormantClassesRule(FieldRule[JavaAstFilePayload]):
@@ -318,4 +364,9 @@ class GoDormantClassesRule(FieldRule[GoAstFilePayload]):
         )
 
 
-__all__ = ["JavaDormantClassesRule", "PythonDormantClassesRule", "GoDormantClassesRule"]
+__all__ = [
+    "CppDormantClassesRule",
+    "GoDormantClassesRule",
+    "JavaDormantClassesRule",
+    "PythonDormantClassesRule",
+]

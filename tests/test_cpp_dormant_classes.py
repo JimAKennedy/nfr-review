@@ -16,7 +16,7 @@ import pytest
 from nfr_review.arch_diagrams import render_class_diagram
 from nfr_review.collectors.cpp_ast import CppAstCollector
 from nfr_review.models import Evidence
-from nfr_review.rules.cpp_dormant_classes import CppDormantClassesRule
+from nfr_review.rules.dormant_classes import CppDormantClassesRule
 
 FIXTURES = Path(__file__).parent / "fixtures" / "cpp-ast-sample-repo"
 
