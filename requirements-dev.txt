@@ -36,7 +36,7 @@ pytest-cov==7.1.0         # via nfr-review (pyproject.toml)
 pytest-timeout==2.4.0     # via nfr-review (pyproject.toml)
 pytest-xdist==3.9.0       # via nfr-review (pyproject.toml)
 pyyaml==6.0.4             # via graphifyy
-rapidfuzz==3.14.7         # via graphifyy
+rapidfuzz==4.0.0         # via graphifyy
 resolvelib==1.2.1         # via nfr-review (pyproject.toml)
 ruamel-yaml==0.19.1       # via nfr-review (pyproject.toml)
 ruff==0.17.7              # via nfr-review (pyproject.toml)
