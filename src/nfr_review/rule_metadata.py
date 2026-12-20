@@ -260,7 +260,10 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "dockerfile-k8s-user-conflict": _m(
         "high",
         "security",
-        "Flags Kubernetes deployments that override a Dockerfile non-root USER with.",
+        "Flags Kubernetes workloads that force a container to run as root (runAsUser: 0)"
+        " when its image's Dockerfile was built to run as a non-root user. The override"
+        " silently undoes the image's hardening, so anyone who compromises the container"
+        " gets root inside it.",
         ["docker", "kubernetes", "security"],
         ["ISO 25010:Security", "OWASP:A05"],
     ),
@@ -289,7 +292,10 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "java-dormant-classes": _m(
         "medium",
         "maintainability",
-        "Flags Java classes with high method count but low usage, suggesting dead or.",
+        "Flags Java classes that nothing else in the codebase uses: no other code extends,"
+        " references, instantiates or calls them, and no Spring configuration wires them in."
+        " Unused classes are dead code that still has to be read, built, tested and kept"
+        " secure, so they should be removed or their purpose made explicit.",
         ["java", "dead-code"],
         ["ISO 25010:Maintainability"],
     ),
@@ -370,7 +376,11 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "helm-values-validation": _m(
         "medium",
         "reliability",
-        "Flags Helm charts with missing resource limits, replica counts, or.",
+        "Flags Helm charts whose default values.yaml leaves out resource requests and"
+        " limits, an explicit replicaCount, or an image tag pinned to a specific version."
+        " Without these defaults every install gets unbounded resource use, an undocumented"
+        " replica count and whatever image the tag happens to point to on the day, so"
+        " deployments are neither stable nor reproducible.",
         ["helm", "configuration"],
         ["ISO 25010:Reliability"],
     ),
@@ -495,7 +505,9 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "nodejs-callback-error-ignored": _m(
         "high",
         "reliability",
-        "Flags Node.js callbacks that receive an error parameter but never check or.",
+        "Flags Node.js error-first callbacks that neither handle the error argument nor"
+        " pass it on. A failed I/O or library call is then treated as a success, so the"
+        " program carries on with missing or bad data and the failure never surfaces.",
         ["nodejs", "error-handling"],
         ["ISO 25010:Reliability"],
     ),
@@ -804,7 +816,12 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "pii-in-log-statements": _m(
         "critical",
         "security",
-        "Flags log statements that emit PII fields (email, SSN, credit card) using regex and.",
+        "Flags Java log statements that write personal data or secrets, such as email"
+        " addresses, phone numbers, social security or credit card numbers, passwords,"
+        " tokens and API keys. Logs are widely copied and kept for a long time, so anything"
+        " sensitive in them is exposed far beyond the system that handled it. When an LLM"
+        " is configured, it reviews each match to confirm whether real personal data would"
+        " be logged.",
         ["java", "pii", "logging", "llm"],
         ["ISO 25010:Security", "OWASP:A01"],
     ),
@@ -841,14 +858,20 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "python-broad-except-silent": _m(
         "high",
         "reliability",
-        "Flags catch blocks that silently swallow Exception/BaseException without logging or.",
+        "Flags Python except blocks that catch Exception or BaseException and then neither"
+        " log the error nor re-raise it. Catching that broadly and staying silent hides every"
+        " failure in the block, real bugs included, so problems surface later as wrong"
+        " results that are hard to trace.",
         ["python", "error-handling"],
         ["ISO 25010:Reliability"],
     ),
     "python-dormant-classes": _m(
         "medium",
         "maintainability",
-        "Flags Python classes with high method count but low usage, suggesting dead or.",
+        "Flags Python classes that nothing else in the codebase uses: no other code"
+        " subclasses, imports, instantiates or refers to them. Unused classes are dead code"
+        " that still has to be read, tested and maintained, so they should be removed or"
+        " their purpose made explicit.",
         ["python", "dead-code"],
         ["ISO 25010:Maintainability"],
     ),
@@ -932,7 +955,11 @@ RULE_METADATA: dict[str, RuleMetadata] = {
     "spring-profile-misconfiguration": _m(
         "high",
         "security",
-        "Flags production Spring profiles with debug logging, in-memory databases, or.",
+        "Flags Spring Boot production profiles (prod, production, prd) that run with debug"
+        " or trace logging, an in-memory database such as H2, HSQLDB or Derby, or SQL"
+        " statement logging (spring.jpa.show-sql), including settings inherited from the"
+        " base application config. Verbose logging slows the service and can leak sensitive"
+        " data, and an in-memory database loses all its data on every restart.",
         ["java", "spring", "configuration"],
         ["ISO 25010:Security"],
     ),
