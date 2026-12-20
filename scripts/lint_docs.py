@@ -3,7 +3,7 @@
 """Lint the documentation site for accuracy drift.
 
 Checks:
-  1. rules.json entry count matches the rule registry
+  1. rules.json ids match the rule registry exactly (no missing, extra, or duplicate ids)
   2. CodeSnippet region markers referenced in .mdx files exist in source
   3. Compliance rule count in compliance_mapping matches the doc site
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 SITE_DIR = Path(__file__).resolve().parent.parent / "site"
@@ -25,19 +26,36 @@ RULES_JSON = SITE_DIR / "src" / "data" / "rules.json"
 failures: list[str] = []
 
 
-def check_rules_json_count() -> None:
+def check_rules_json_ids() -> None:
     import nfr_review.rules  # noqa: F401 — triggers registration
     from nfr_review.registry import rule_registry
 
-    json_count = len(json.loads(RULES_JSON.read_text()))
-    registry_count = len(rule_registry)
+    entries = json.loads(RULES_JSON.read_text())
+    json_ids = [entry.get("id") for entry in entries]
+    registry_ids = {rule.id for rule in rule_registry.all()}
 
-    if json_count != registry_count:
+    counts = Counter(json_ids)
+    duplicates = sorted((i for i, n in counts.items() if n > 1), key=str)
+    missing = sorted(registry_ids - counts.keys())
+    unregistered = sorted(counts.keys() - registry_ids, key=str)
+
+    ok = True
+    if duplicates:
+        ok = False
+        failures.append(f"rules.json has duplicate ids: {', '.join(map(str, duplicates))}")
+    if missing:
+        ok = False
         failures.append(
-            f"rules.json has {json_count} entries but registry has {registry_count}"
+            f"rules.json is missing {len(missing)} registered rule(s): {', '.join(missing)}"
         )
-    else:
-        print(f"  rules.json: {json_count} entries (matches registry)")
+    if unregistered:
+        ok = False
+        failures.append(
+            f"rules.json has {len(unregistered)} id(s) not in the registry: "
+            f"{', '.join(map(str, unregistered))}"
+        )
+    if ok:
+        print(f"  rules.json: {len(json_ids)} ids (match registry exactly)")
 
 
 def check_code_snippet_regions() -> None:
@@ -101,7 +119,7 @@ def check_compliance_count() -> None:
 
 def main() -> int:
     print("Linting documentation site accuracy...")
-    check_rules_json_count()
+    check_rules_json_ids()
     check_code_snippet_regions()
     check_compliance_count()
 
