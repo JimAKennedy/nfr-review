@@ -411,7 +411,7 @@ The `_m()` helper builds a `RuleMetadata` instance. Parameters:
 |----------|-------|--------|
 | 1 | `severity` | `"critical"`, `"high"`, `"medium"`, `"low"`, `"info"` |
 | 2 | `category` | ISO 25010: `"security"`, `"reliability"`, `"performance"`, `"maintainability"` |
-| 3 | `description` | One-paragraph explanation of what the rule checks |
+| 3 | `description` | One-paragraph explanation of what the rule checks; must end with a full stop (`tests/test_rule_metadata.py` checks this) |
 | 4 | `tags` | List of searchable tags |
 | 5 | `compliance_refs` | Compliance framework references (e.g. `"SOC2:CC8.1"`) |
 

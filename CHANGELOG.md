@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that call the LLM must switch to `call()`.
 - **`Capabilities.weasyprint` removed** — `detect_capabilities()` reports
   only `git`, `mmdc` and `dot`.
+- **C++ dormant-class markers removed** — `cpp-dormant-classes` no longer
+  honours `// ownership-transfer`, `// framework-managed` or
+  `// suppress-dormant` comments, and `CppClassInfo` loses its `annotations`
+  field. Opt a class out with the generic inline marker instead, as for the
+  Java, Python and Go dormant-classes rules:
+  `// nfr-review:skip(cpp-dormant-classes) reason: …` on the class line or
+  the line above. The class is then listed with the suppressed findings.
 
 ### Added
 

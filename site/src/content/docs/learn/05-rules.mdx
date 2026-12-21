@@ -178,6 +178,17 @@ Or suppress multiple rules:
 import os  # nfr-review:skip(python-star-import, python-mutable-default)
 ```
 
+The marker can sit on the finding's line or the line immediately above it, and
+can carry a reason after `reason:`. Findings about a whole class, such as the
+`cpp-dormant-classes`, `java-dormant-classes`, `python-dormant-classes` and
+`go-dormant-classes` rules, point at the class declaration, so put the marker
+there to opt the class out:
+
+```cpp
+// nfr-review:skip(cpp-dormant-classes) reason: created by the host framework
+class PluginEntry {
+```
+
 Suppressed findings are excluded from the report but logged in the JSONL output
 with a `suppression_reason` field for auditability.
 
