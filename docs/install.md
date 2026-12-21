@@ -130,6 +130,7 @@ All inputs are optional. The action reference is `JimAKennedy/nfr-review@v1`.
 | `fail-on-red` | `""` | **Deprecated** -- use `fail-on` instead. |
 | `sarif` | `""` | Override path for the SARIF output file. |
 | `sarif-upload` | `"false"` | Upload SARIF to the GitHub Security tab. |
+| `sarif-category` | `""` | Code Scanning category for the SARIF upload. Set the same value in your PR and main-branch workflows so GitHub can compare PR alerts against main; empty uses GitHub's default (workflow file and job name). |
 | `comment` | `"true"` | Post a sticky PR comment with results. |
 | `create-issues` | `"false"` | Sync GitHub issues for findings (create, update, close). |
 | `file-issues` | `""` | **Deprecated** -- use `create-issues` instead. |

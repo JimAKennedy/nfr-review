@@ -73,6 +73,7 @@ jobs:
           fail-on: "red"               # "red" (default), "red+amber", or "never"
           baseline: ${{ steps.baseline.outputs.found == 'true' && format('{0}/baseline/nfr-review-output.jsonl', runner.temp) || '' }}
           sarif-upload: "true"
+          sarif-category: "nfr-review"  # keep identical in the PR and nightly workflows
           comment: "true"
           create-issues: "false"        # set "true" to sync issues from PR scans
           # anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}  # enable LLM features
