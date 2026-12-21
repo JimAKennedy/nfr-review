@@ -49,6 +49,7 @@ jobs:
           path: .
           fail-on: "never"
           sarif-upload: "true"
+          sarif-category: "nfr-review"  # must match across PR and nightly so PR alerts diff against main
           comment: "false"
           create-issues: "false"
           origin: "first_party"

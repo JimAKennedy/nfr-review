@@ -76,6 +76,7 @@ jobs:
           fail-on: "never"
           baseline: ${{ steps.baseline.outputs.found == 'true' && format('{0}/baseline/nfr-review-output.jsonl', runner.temp) || '' }}
           sarif-upload: "true"
+          sarif-category: "nfr-review"  # must match across PR and nightly so PR alerts diff against main
           comment: "true"
           create-issues: "false"
           origin: "first_party"

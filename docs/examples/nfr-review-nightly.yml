@@ -83,6 +83,7 @@ jobs:
           path: .
           fail-on: "never"       # nightly is observational — never fail the job
           sarif-upload: "true"
+          sarif-category: "nfr-review"  # keep identical in the PR and nightly workflows
           comment: "false"       # no PR to comment on
           create-issues: "true"
           rag-min: "amber"       # file issues for amber + red findings
