@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # ── Stage 1: Build ──────────────────────────────────────────────────────
-FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS builder
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir .
 RUN pip uninstall --yes --root-user-action=ignore pip
 
 # ── Stage 2: Runtime ────────────────────────────────────────────────────
-FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 LABEL org.opencontainers.image.source="https://github.com/JimAKennedy/nfr-review" \
       org.opencontainers.image.licenses="Apache-2.0" \
